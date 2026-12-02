@@ -3983,7 +3983,7 @@ export default function Dashboard() {
         .search-input { width: 100%; padding: 16px 24px 16px 56px; background: rgba(var(--card-rgb), calc(0.05 * var(--card-k))); border: 1px solid rgba(var(--ink), 0.12); border-radius: 16px; color: var(--text-strong); font-size: 15px; font-family: 'Inter', sans-serif; backdrop-filter: blur(20px); transition: all 0.2s ease; outline: none; }
         .search-input:focus { border-color: rgba(var(--accent-rgb), 0.5); background: rgba(var(--ink), 0.08); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.1); }
         .search-input::placeholder { color: rgba(var(--ink), calc(0.35 * var(--text-k))); }
-        .search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: rgba(var(--ink), calc(0.4 * var(--text-k))); pointer-events: none; }
+        .search-icon { position: absolute; z-index: 1; left: 20px; top: 50%; transform: translateY(-50%); color: rgba(var(--ink), calc(0.4 * var(--text-k))); pointer-events: none; }
         .search-clear { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: rgba(var(--ink), 0.08); border: none; border-radius: 8px; padding: 6px 12px; color: rgba(var(--ink), calc(0.7 * var(--text-k))); font-size: 12px; cursor: pointer; }
         .search-clear:hover { background: rgba(var(--ink), 0.15); color: var(--text-strong); }
         .search-btn { padding: 14px 24px; background: linear-gradient(135deg, var(--accent-a) 0%, var(--accent-b) 100%); border: none; border-radius: 12px; color: var(--on-accent); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; font-family: 'Inter', sans-serif; box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.25); white-space: nowrap; }
@@ -3998,20 +3998,28 @@ export default function Dashboard() {
         .download-excel-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .download-excel-btn:disabled:hover { background: rgba(var(--success-rgb), 0.12); border-color: rgba(var(--success-rgb), 0.35); color: var(--success-text); box-shadow: none; }
 
-        .master-search-bar { align-items: flex-end; margin-bottom: 16px; }
-        .master-search-field { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 8px; }
+        .master-form-wrap { display: block; margin-bottom: 28px; }
+        .master-form { max-width: 980px; background: var(--surface-elev); border: 1px solid rgba(var(--ink), 0.12); border-radius: 14px; box-shadow: 0 2px 10px rgba(var(--shadow-rgb), calc(0.08 * var(--shadow-k))); overflow: hidden; }
+        .master-form-row { display: flex; gap: 16px; flex-wrap: wrap; padding: 16px 18px 14px; }
+        .master-search-field { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 6px; }
         .master-search-field .search-wrapper { flex: none; width: 100%; min-width: 0; }
-        .master-search-label { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; color: var(--text-strong); }
-        .master-search-bar .search-btn, .master-search-bar .filter-clear { padding-top: 16px; padding-bottom: 16px; }
-        .master-adv-wrap { display: block; }
-        .master-adv { background: rgba(var(--card-rgb), calc(0.05 * var(--card-k))); border: 1px solid rgba(var(--ink), 0.12); border-radius: 16px; overflow: hidden; }
-        .master-adv-toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; cursor: pointer; user-select: none; }
-        .master-adv-toggle:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.6); outline-offset: -2px; border-radius: 16px; }
-        .master-adv-title { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; color: var(--purple-text); }
+        .master-search-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; color: var(--text-strong); }
+        .master-form .search-input { padding: 10px 64px 10px 36px; font-size: 14px; border-radius: 10px; }
+        .master-form .search-icon { left: 12px; }
+        .master-form .search-clear { right: 8px; padding: 4px 10px; font-size: 11px; }
+        .master-adv-toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; cursor: pointer; user-select: none; border-top: 1px solid rgba(var(--ink), 0.08); }
+        .master-adv-toggle:hover { background: rgba(var(--purple-rgb), 0.05); }
+        .master-adv-toggle:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.6); outline-offset: -2px; }
+        .master-adv-title { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; color: var(--purple-text); }
         .master-adv-chevron { display: inline-flex; line-height: 1; color: var(--purple-text); flex-shrink: 0; }
-        .master-adv-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px 24px; padding: 20px; border-top: 1px solid rgba(var(--ink), 0.08); }
+        .master-adv-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 16px; padding: 14px 18px 16px; border-top: 1px solid rgba(var(--ink), 0.08); }
         .master-adv-body .filter-row { margin-bottom: 0; }
-        .master-adv-footer { padding: 16px 20px; border-top: 1px solid rgba(var(--ink), 0.08); display: flex; gap: 12px; justify-content: flex-end; }
+        .master-adv-body .filter-row:has(.filter-payment-row) { grid-column: span 2; }
+        .master-adv-body .filter-label { font-size: 10px; margin-bottom: 6px; }
+        .master-adv-body .filter-input { padding: 8px 10px; font-size: 13px; border-radius: 8px; }
+        .master-adv-body .filter-hint { margin-top: 4px; }
+        .master-form-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid rgba(var(--ink), 0.08); background: rgba(var(--ink), 0.02); }
+        .master-form-footer .filter-apply-btn, .master-form-footer .filter-reset-btn { padding: 9px 22px; font-size: 13px; border-radius: 8px; }
         /* Filter drawer */
         .filter-overlay { position: fixed; inset: 0; background: rgba(var(--navy-rgb), 0.6); backdrop-filter: blur(4px); z-index: 100; animation: fadeIn 0.2s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -5289,57 +5297,51 @@ export default function Dashboard() {
         {/* MASTER DASHBOARD TAB */}
         {activeTab === 'master' && (
           <>
-            <div className="search-bar master-search-bar">
-              <div className="master-search-field">
-                <label className="master-search-label" htmlFor="master-search-member">Search Member</label>
-                <div className="search-wrapper">
-                  <svg className="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                  <input
-                    id="master-search-member"
-                    className="search-input"
-                    type="text"
-                    placeholder="Search member by name (first, last, or full name)..."
-                    value={masterSearchInput}
-                    onChange={(e) => setMasterSearchInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') triggerMasterSearch(); }}
-                  />
-                  {masterSearchInput && (
-                    <button className="search-clear" onClick={() => { setMasterSearchInput(''); setMasterSearch(''); }}>Clear</button>
-                  )}
+            <div className="search-bar master-form-wrap">
+              <form className="master-form" onSubmit={(e) => { e.preventDefault(); triggerMasterSearch(); }}>
+                <div className="master-form-row">
+                  <div className="master-search-field">
+                    <label className="master-search-label" htmlFor="master-search-member">Search Member</label>
+                    <div className="search-wrapper">
+                      <svg className="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                      <input
+                        id="master-search-member"
+                        className="search-input"
+                        type="text"
+                        placeholder="First, last, or full name..."
+                        value={masterSearchInput}
+                        onChange={(e) => setMasterSearchInput(e.target.value)}
+                      />
+                      {masterSearchInput && (
+                        <button type="button" className="search-clear" onClick={() => { setMasterSearchInput(''); setMasterSearch(''); }}>Clear</button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="master-search-field">
+                    <label className="master-search-label" htmlFor="master-search-group">Search Group</label>
+                    <div className="search-wrapper">
+                      <svg className="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                      <input
+                        id="master-search-group"
+                        className="search-input"
+                        type="text"
+                        placeholder="Group name..."
+                        value={draftFilters.group}
+                        onChange={(e) => setDraftFilters({ ...draftFilters, group: e.target.value })}
+                      />
+                      {draftFilters.group && (
+                        <button type="button" className="search-clear" onClick={() => { setDraftFilters({ ...draftFilters, group: '' }); setAppliedFilters({ ...appliedFilters, group: '' }); }}>Clear</button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="master-search-field">
-                <label className="master-search-label" htmlFor="master-search-group">Search Group</label>
-                <div className="search-wrapper">
-                  <svg className="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                  <input
-                    id="master-search-group"
-                    className="search-input"
-                    type="text"
-                    placeholder="Search group name..."
-                    value={draftFilters.group}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, group: e.target.value })}
-                    onKeyDown={(e) => { if (e.key === 'Enter') triggerMasterSearch(); }}
-                  />
-                  {draftFilters.group && (
-                    <button className="search-clear" onClick={() => { setDraftFilters({ ...draftFilters, group: '' }); setAppliedFilters({ ...appliedFilters, group: '' }); }}>Clear</button>
-                  )}
-                </div>
-              </div>
-              <button className="search-btn" onClick={triggerMasterSearch}>Search</button>
-              {(activeFilterCount > 0 || masterSearch) && (
-                <button className="filter-clear" onClick={clearAllFilters}>Clear all</button>
-              )}
-            </div>
 
-            <div className="search-bar master-adv-wrap">
-              <div className="master-adv">
                 <div className="master-adv-toggle" role="button" tabIndex={0} aria-expanded={filterDrawerOpen}
                      onClick={() => setFilterDrawerOpen(o => !o)}
                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFilterDrawerOpen(o => !o); } }}>
@@ -5352,200 +5354,201 @@ export default function Dashboard() {
                   <span className="master-adv-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{filterDrawerOpen ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}</svg></span>
                 </div>
                 {filterDrawerOpen && (
-                  <>
-                    <div className="master-adv-body">
-                <div className="filter-row">
-                  <label className="filter-label">Plan Name</label>
+                  <div className="master-adv-body">
+            <div className="filter-row">
+              <label className="filter-label">Plan Name</label>
+              <input
+                className="filter-input"
+                type="text"
+                placeholder="Contains..."
+                value={draftFilters.planName}
+                onChange={(e) => setDraftFilters({ ...draftFilters, planName: e.target.value })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Anthem ID</label>
+              <input
+                className="filter-input"
+                type="text"
+                placeholder="Contains..."
+                value={draftFilters.anthemId}
+                onChange={(e) => setDraftFilters({ ...draftFilters, anthemId: e.target.value })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Payment</label>
+              <div className="filter-payment-row">
+                <div className="filter-payment-cell">
+                  <span className="filter-payment-op">&gt;</span>
                   <input
-                    className="filter-input"
-                    type="text"
-                    placeholder="Contains..."
-                    value={draftFilters.planName}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, planName: e.target.value })}
+                    className="filter-input filter-input-num"
+                    type="number"
+                    placeholder="Min"
+                    value={draftFilters.payment.gt}
+                    onChange={(e) => setDraftFilters({ ...draftFilters, payment: { ...draftFilters.payment, gt: e.target.value } })}
                   />
                 </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Anthem ID</label>
+                <div className="filter-payment-cell">
+                  <span className="filter-payment-op">&lt;</span>
                   <input
-                    className="filter-input"
-                    type="text"
-                    placeholder="Contains..."
-                    value={draftFilters.anthemId}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, anthemId: e.target.value })}
+                    className="filter-input filter-input-num"
+                    type="number"
+                    placeholder="Max"
+                    value={draftFilters.payment.lt}
+                    onChange={(e) => setDraftFilters({ ...draftFilters, payment: { ...draftFilters.payment, lt: e.target.value } })}
                   />
                 </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Payment</label>
-                  <div className="filter-payment-row">
-                    <div className="filter-payment-cell">
-                      <span className="filter-payment-op">&gt;</span>
-                      <input
-                        className="filter-input filter-input-num"
-                        type="number"
-                        placeholder="Min"
-                        value={draftFilters.payment.gt}
-                        onChange={(e) => setDraftFilters({ ...draftFilters, payment: { ...draftFilters.payment, gt: e.target.value } })}
-                      />
-                    </div>
-                    <div className="filter-payment-cell">
-                      <span className="filter-payment-op">&lt;</span>
-                      <input
-                        className="filter-input filter-input-num"
-                        type="number"
-                        placeholder="Max"
-                        value={draftFilters.payment.lt}
-                        onChange={(e) => setDraftFilters({ ...draftFilters, payment: { ...draftFilters.payment, lt: e.target.value } })}
-                      />
-                    </div>
-                    <div className="filter-payment-cell">
-                      <span className="filter-payment-op">=</span>
-                      <input
-                        className="filter-input filter-input-num"
-                        type="number"
-                        placeholder="Exact"
-                        value={draftFilters.payment.eq}
-                        onChange={(e) => setDraftFilters({ ...draftFilters, payment: { ...draftFilters.payment, eq: e.target.value } })}
-                      />
-                    </div>
-                  </div>
-                  <span className="filter-hint">Tip: &ldquo;=&rdquo; overrides the range filters when set.</span>
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">City</label>
+                <div className="filter-payment-cell">
+                  <span className="filter-payment-op">=</span>
                   <input
-                    className="filter-input"
-                    type="text"
-                    placeholder="Contains..."
-                    value={draftFilters.city}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, city: e.target.value })}
+                    className="filter-input filter-input-num"
+                    type="number"
+                    placeholder="Exact"
+                    value={draftFilters.payment.eq}
+                    onChange={(e) => setDraftFilters({ ...draftFilters, payment: { ...draftFilters.payment, eq: e.target.value } })}
                   />
                 </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">State</label>
-                  <select
-                    className="filter-input"
-                    value={draftFilters.state}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, state: e.target.value })}
-                  >
-                    <option value="">All states</option>
-                    {US_STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Address 1</label>
-                  <input
-                    className="filter-input"
-                    type="text"
-                    placeholder="Contains..."
-                    value={draftFilters.address1}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, address1: e.target.value })}
-                  />
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Address 2</label>
-                  <input
-                    className="filter-input"
-                    type="text"
-                    placeholder="Contains..."
-                    value={draftFilters.address2}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, address2: e.target.value })}
-                  />
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Email</label>
-                  <input
-                    className="filter-input"
-                    type="text"
-                    placeholder="Contains..."
-                    value={draftFilters.email}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, email: e.target.value })}
-                  />
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Phone</label>
-                  <input
-                    className="filter-input"
-                    type="tel"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="Numbers only..."
-                    value={draftFilters.phone}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, phone: e.target.value.replace(/[^0-9]/g, '') })}
-                  />
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">File</label>
-                  <select
-                    className="filter-input"
-                    value={draftFilters.file}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, file: e.target.value })}
-                  >
-                    <option value="">All files</option>
-                    {fileOptions.map(f => <option key={f} value={f}>{f}</option>)}
-                  </select>
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Source System</label>
-                  <select
-                    className="filter-input"
-                    value={draftFilters.sourceSystem}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, sourceSystem: e.target.value })}
-                  >
-                    <option value="">All source systems</option>
-                    {sourceSystemOptions.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Coverage Tier</label>
-                  <input
-                    className="filter-input"
-                    type="text"
-                    placeholder="Contains..."
-                    value={draftFilters.coverageTier}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, coverageTier: e.target.value })}
-                  />
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Termination Date</label>
-                  <input
-                    className="filter-input"
-                    type="date"
-                    value={draftFilters.terminationDate}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, terminationDate: e.target.value })}
-                  />
-                  <span className="filter-hint">Only filters Terminated Members table.</span>
-                </div>
-
-                <div className="filter-row">
-                  <label className="filter-label">Effective Date</label>
-                  <input
-                    className="filter-input"
-                    type="date"
-                    value={draftFilters.effectiveDate}
-                    onChange={(e) => setDraftFilters({ ...draftFilters, effectiveDate: e.target.value })}
-                  />
-                  <span className="filter-hint">Only filters New Members table.</span>
-                </div>
-                    </div>
-                    <div className="master-adv-footer">
-                      <button className="filter-reset-btn" onClick={() => setDraftFilters({ ...emptyFilter, group: draftFilters.group })}>Reset</button>
-                      <button className="filter-apply-btn" onClick={triggerMasterSearch}>Search</button>
-                    </div>
-                  </>
-                )}
               </div>
+              <span className="filter-hint">Tip: &ldquo;=&rdquo; overrides the range filters when set.</span>
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">City</label>
+              <input
+                className="filter-input"
+                type="text"
+                placeholder="Contains..."
+                value={draftFilters.city}
+                onChange={(e) => setDraftFilters({ ...draftFilters, city: e.target.value })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">State</label>
+              <select
+                className="filter-input"
+                value={draftFilters.state}
+                onChange={(e) => setDraftFilters({ ...draftFilters, state: e.target.value })}
+              >
+                <option value="">All states</option>
+                {US_STATES.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Address 1</label>
+              <input
+                className="filter-input"
+                type="text"
+                placeholder="Contains..."
+                value={draftFilters.address1}
+                onChange={(e) => setDraftFilters({ ...draftFilters, address1: e.target.value })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Address 2</label>
+              <input
+                className="filter-input"
+                type="text"
+                placeholder="Contains..."
+                value={draftFilters.address2}
+                onChange={(e) => setDraftFilters({ ...draftFilters, address2: e.target.value })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Email</label>
+              <input
+                className="filter-input"
+                type="text"
+                placeholder="Contains..."
+                value={draftFilters.email}
+                onChange={(e) => setDraftFilters({ ...draftFilters, email: e.target.value })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Phone</label>
+              <input
+                className="filter-input"
+                type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="Numbers only..."
+                value={draftFilters.phone}
+                onChange={(e) => setDraftFilters({ ...draftFilters, phone: e.target.value.replace(/[^0-9]/g, '') })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">File</label>
+              <select
+                className="filter-input"
+                value={draftFilters.file}
+                onChange={(e) => setDraftFilters({ ...draftFilters, file: e.target.value })}
+              >
+                <option value="">All files</option>
+                {fileOptions.map(f => <option key={f} value={f}>{f}</option>)}
+              </select>
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Source System</label>
+              <select
+                className="filter-input"
+                value={draftFilters.sourceSystem}
+                onChange={(e) => setDraftFilters({ ...draftFilters, sourceSystem: e.target.value })}
+              >
+                <option value="">All source systems</option>
+                {sourceSystemOptions.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Coverage Tier</label>
+              <input
+                className="filter-input"
+                type="text"
+                placeholder="Contains..."
+                value={draftFilters.coverageTier}
+                onChange={(e) => setDraftFilters({ ...draftFilters, coverageTier: e.target.value })}
+              />
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Termination Date</label>
+              <input
+                className="filter-input"
+                type="date"
+                value={draftFilters.terminationDate}
+                onChange={(e) => setDraftFilters({ ...draftFilters, terminationDate: e.target.value })}
+              />
+              <span className="filter-hint">Only filters Terminated Members table.</span>
+            </div>
+
+            <div className="filter-row">
+              <label className="filter-label">Effective Date</label>
+              <input
+                className="filter-input"
+                type="date"
+                value={draftFilters.effectiveDate}
+                onChange={(e) => setDraftFilters({ ...draftFilters, effectiveDate: e.target.value })}
+              />
+              <span className="filter-hint">Only filters New Members table.</span>
+            </div>
+                  </div>
+                )}
+
+                <div className="master-form-footer">
+                  {(activeFilterCount > 0 || masterSearch || masterSearchInput || draftFilters !== appliedFilters) && (
+                    <button type="button" className="filter-reset-btn" onClick={clearAllFilters}>Clear all</button>
+                  )}
+                  <button type="submit" className="filter-apply-btn">Search</button>
+                </div>
+              </form>
             </div>
 
             <div className="master-dashboard">
