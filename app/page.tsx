@@ -935,6 +935,7 @@ function AssistantPanel({ open, onClose, page, firstName, fullName, onNavigate, 
           <button onClick={() => setAttachments(prev => prev.filter(x => x !== f))} aria-label={`Remove ${f.name}`}>&#10005;</button>
         </div>
       ))}
+      <div className="asst-disclaimer">AI can make mistakes. Please double check all responses.</div>
       <form className="asst-input" onSubmit={(e) => { e.preventDefault(); send(input); }}>
         <input ref={fileRef} type="file" multiple hidden
                onChange={(e) => {
@@ -3850,6 +3851,8 @@ export default function Dashboard() {
         .asst-table td { padding: 6px 10px; border-top: 1px solid rgba(var(--ink), 0.07); color: rgba(var(--ink), calc(0.88 * var(--text-k))); white-space: nowrap; }
         .asst-table tr:nth-child(even) td { background: rgba(var(--card-rgb), calc(0.025 * var(--card-k))); }
         .asst-msg.assistant .asst-bubble:has(.asst-table) { max-width: 100%; }
+        .asst-disclaimer { padding: 8px 12px 0; font-size: 11.5px; text-align: center; color: rgba(var(--ink), calc(0.55 * var(--text-k))); border-top: 1px solid rgba(var(--ink), 0.08); }
+        .asst-disclaimer + .asst-input { border-top: none; }
         .asst-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(var(--ink), 0.08); }
         .asst-input textarea { flex: 1; resize: none; padding: 10px 12px; border-radius: 10px; background: rgba(var(--card-rgb), calc(0.05 * var(--card-k))); border: 1px solid rgba(var(--accent-rgb), 0.3); color: var(--text-strong); font-family: 'Inter', sans-serif; font-size: 13.5px; outline: none; }
         .asst-input textarea:focus { border-color: rgba(var(--accent-rgb), 0.7); }
@@ -3998,8 +4001,9 @@ export default function Dashboard() {
         .download-excel-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .download-excel-btn:disabled:hover { background: rgba(var(--success-rgb), 0.12); border-color: rgba(var(--success-rgb), 0.35); color: var(--success-text); box-shadow: none; }
 
+        .records-search-label { flex-basis: 100%; margin-bottom: -4px; font-size: 12px; }
         .master-form-wrap { display: block; margin-bottom: 28px; }
-        .master-form { max-width: 980px; background: var(--surface-elev); border: 1px solid rgba(var(--ink), 0.12); border-radius: 14px; box-shadow: 0 2px 10px rgba(var(--shadow-rgb), calc(0.08 * var(--shadow-k))); overflow: hidden; }
+        .master-form { width: 100%; background: var(--surface-elev); border: 1px solid rgba(var(--ink), 0.12); border-radius: 14px; box-shadow: 0 2px 10px rgba(var(--shadow-rgb), calc(0.08 * var(--shadow-k))); overflow: hidden; }
         .master-form-row { display: flex; gap: 16px; flex-wrap: wrap; padding: 16px 18px 14px; }
         .master-search-field { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 6px; }
         .master-search-field .search-wrapper { flex: none; width: 100%; min-width: 0; }
@@ -4977,13 +4981,15 @@ export default function Dashboard() {
         {/* ALL RECORDS TAB (formerly All Info) */}
         {activeTab === 'all-info' && (
           <>
-            <div className="search-bar">
+            <div className="search-bar records-search-bar">
+              <label className="master-search-label records-search-label" htmlFor="records-search-member">Search Member</label>
               <div className="search-wrapper">
                 <svg className="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
                 <input
+                  id="records-search-member"
                   className="search-input"
                   type="text"
                   placeholder="Search member by name (first, last, or full name)..."
