@@ -1059,6 +1059,8 @@ const SidebarNav = memo(function SidebarNav({ sections, activeTab, onSelect }: {
 
 export default function Dashboard() {
   const [mounted, setMounted] = useState(false);
+  // "Files missing" panels above each Master table: closed until clicked.
+  const [missingOpen, setMissingOpen] = useState<Record<string, boolean>>({});
   // Colour theme: 'light' (default) or 'dark'. layout.tsx applies the saved
   // choice before first paint; this keeps the toggle in step with it.
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -4050,6 +4052,9 @@ export default function Dashboard() {
 
         /* File timelines (Terminated + New Members tables) */
         .file-timelines { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; padding: 14px 18px; background: rgba(var(--warn-rgb), 0.06); border: 1px solid rgba(var(--warn-rgb), 0.25); border-left: 3px solid rgba(var(--warn-rgb), 0.7); border-radius: 8px; }
+        .file-timelines-toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+        .file-timelines-toggle:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.6); outline-offset: 4px; border-radius: 4px; }
+        .file-timelines-chevron { display: inline-flex; line-height: 1; color: rgba(var(--warn-rgb), 0.95); flex-shrink: 0; }
         .file-timelines-heading { font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; color: rgba(var(--warn-rgb), 0.95); margin-bottom: 4px; }
         .file-timeline-row { display: flex; flex-direction: column; gap: 3px; padding: 8px 0; border-bottom: 1px dotted rgba(var(--ink), 0.06); }
         .file-timeline-row:last-child { border-bottom: none; padding-bottom: 0; }
@@ -5322,10 +5327,16 @@ export default function Dashboard() {
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
                         <div className="file-timelines">
-                          <div className="file-timelines-heading">
+                          <div className="file-timelines-heading file-timelines-toggle" role="button" tabIndex={0}
+                               aria-expanded={!!missingOpen.active}
+                               onClick={() => setMissingOpen(prev => ({ ...prev, active: !prev.active }))}
+                               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMissingOpen(prev => ({ ...prev, active: !prev.active })); } }}>
+                            <span>
                             Files missing in {masterSummary.latestMonthLabel} (active data falls back to their last available month):
+                            </span>
+                            <span className="file-timelines-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{missingOpen.active ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}</svg></span>
                           </div>
-                          {masterSummary.fileTimelines
+                          {missingOpen.active && masterSummary.fileTimelines
                             .filter(t => masterSummary.latestMonthMissingFiles.includes(t.file))
                             .map(t => (
                               <div key={t.file} className="file-timeline-row">
@@ -5400,10 +5411,16 @@ export default function Dashboard() {
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
                         <div className="file-timelines">
-                          <div className="file-timelines-heading">
+                          <div className="file-timelines-heading file-timelines-toggle" role="button" tabIndex={0}
+                               aria-expanded={!!missingOpen.terminated}
+                               onClick={() => setMissingOpen(prev => ({ ...prev, terminated: !prev.terminated }))}
+                               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMissingOpen(prev => ({ ...prev, terminated: !prev.terminated })); } }}>
+                            <span>
                             Files missing in {masterSummary.latestMonthLabel}:
+                            </span>
+                            <span className="file-timelines-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{missingOpen.terminated ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}</svg></span>
                           </div>
-                          {masterSummary.fileTimelines
+                          {missingOpen.terminated && masterSummary.fileTimelines
                             .filter(t => masterSummary.latestMonthMissingFiles.includes(t.file))
                             .map(t => (
                               <div key={t.file} className="file-timeline-row">
@@ -5478,10 +5495,16 @@ export default function Dashboard() {
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
                         <div className="file-timelines">
-                          <div className="file-timelines-heading">
+                          <div className="file-timelines-heading file-timelines-toggle" role="button" tabIndex={0}
+                               aria-expanded={!!missingOpen.new}
+                               onClick={() => setMissingOpen(prev => ({ ...prev, new: !prev.new }))}
+                               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMissingOpen(prev => ({ ...prev, new: !prev.new })); } }}>
+                            <span>
                             Files missing in {masterSummary.latestMonthLabel}:
+                            </span>
+                            <span className="file-timelines-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{missingOpen.new ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}</svg></span>
                           </div>
-                          {masterSummary.fileTimelines
+                          {missingOpen.new && masterSummary.fileTimelines
                             .filter(t => masterSummary.latestMonthMissingFiles.includes(t.file))
                             .map(t => (
                               <div key={t.file} className="file-timeline-row">
