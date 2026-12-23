@@ -2164,10 +2164,6 @@ export default function Dashboard() {
     return includedByMonth[mfMonth]?.has(key) ?? false;
   }
 
-  function includedCount(mfMonth: string): number {
-    return includedByMonth[mfMonth]?.size ?? 0;
-  }
-
   // Toggle one file's inclusion. Optimistic update, rolled back on failure.
   async function toggleIncluded(mfMonth: string, key: string, next: boolean) {
     if (includeSaving[key]) return;
@@ -4229,6 +4225,8 @@ export default function Dashboard() {
 
         .consultant-upload-panel { background: rgba(var(--card-rgb), calc(0.02 * var(--card-k))); border: 1px solid rgba(var(--ink), 0.08); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
         .consultant-upload-header { margin-bottom: 20px; }
+        .consultant-upload-titlebar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+        .consultant-upload-titlebar .consultant-primary-btn { flex-shrink: 0; }
         .consultant-upload-header h3 { color: var(--text-strong); font-family: 'Inter', sans-serif; font-weight: 500; font-size: 20px; margin: 0 0 6px; }
         .consultant-upload-progress { color: rgba(var(--ink), calc(0.6 * var(--text-k))); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
         .consultant-warning-inline { color: var(--warn-text); font-weight: 600; }
@@ -5832,21 +5830,7 @@ export default function Dashboard() {
               <div className="consultant-title-block">
                 <h2>{activeTab === 'consultant-directory' ? 'Consultant Directory' : 'Consultant Report'}</h2>
                 <div className="consultant-subtitle">
-                  {consultantSelectedMonth ? (() => {
-                    const mfMonth = labelToManifestMonth(consultantSelectedMonth);
-                    const n = mfMonth ? includedCount(mfMonth) : 0;
-                    return (
-                      <>
-                        {consultantSelectedMonth}
-                        <> · {n} file{n !== 1 ? 's' : ''} included</>
-                        {consultantReportView?.report && (
-                          <> · <span style={{ color: 'var(--success-text)', fontWeight: 600 }}>REPORT GENERATED</span></>
-                        )}
-                      </>
-                    );
-                  })() : (
-                    <>Select or add a month to begin</>
-                  )}
+                  {consultantSelectedMonth || 'Select or add a month to begin'}
                 </div>
               </div>
               <div className="consultant-actions">
@@ -5871,7 +5855,7 @@ export default function Dashboard() {
                   onClick={() => setShowNewMonthDialog(true)}
                   title="Add a new month to upload files for"
                 >
-                  + New Month
+                  Upload New Month
                 </button>
                 {consultantReportView?.report && (
                   <select
@@ -5940,7 +5924,16 @@ export default function Dashboard() {
               return (
                 <div className="consultant-upload-panel">
                   <div className="consultant-upload-header">
-                    <h3>Included files for {consultantSelectedMonth}</h3>
+                    <div className="consultant-upload-titlebar">
+                      <h3>Included files for {consultantSelectedMonth}</h3>
+                      <button
+                        className="consultant-primary-btn"
+                        onClick={handleConsultantGenerate}
+                        disabled={consultantGenerating || nIncluded === 0}
+                      >
+                        {consultantGenerating ? 'Generating report...' : 'Generate Report'}
+                      </button>
+                    </div>
                     <div className="consultant-upload-progress">
                       {!loadedManifest ? (
                         'Loading inclusion manifest...'
@@ -5968,16 +5961,6 @@ export default function Dashboard() {
                         </span>
                       </div>
                     )}
-                  </div>
-
-                  <div className="consultant-upload-actions">
-                    <button
-                      className="consultant-primary-btn"
-                      onClick={handleConsultantGenerate}
-                      disabled={consultantGenerating || nIncluded === 0}
-                    >
-                      {consultantGenerating ? 'Generating report...' : 'Generate Report'}
-                    </button>
                   </div>
 
                   {nIncluded > 0 && (
