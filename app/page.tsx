@@ -3958,7 +3958,7 @@ export default function Dashboard() {
         .roles-table td.roles-role { vertical-align: top; text-align: left; font-weight: 600; color: var(--text-strong); }
         .roles-table td.roles-cando { vertical-align: top; text-align: left; white-space: normal; min-width: 280px; max-width: 380px; color: rgba(var(--ink), calc(0.7 * var(--text-k))); font-size: 12px; }
         .roles-table td.roles-left { text-align: left; }
-        .tab-intro { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; line-height: 1.6; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-strong); margin: 0 0 20px; padding-left: 12px; border-left: 3px solid var(--accent-a); }
+        .tab-intro { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: -0.005em; color: var(--text-strong); margin: 0 0 20px; padding-left: 12px; border-left: 3px solid var(--accent-a); }
         .roles-intro { font-size: 13px; line-height: 1.7; color: rgba(var(--ink), calc(0.62 * var(--text-k))); text-align: center; margin: 4px auto 28px; }
         /* Tailwind's reset removes list bullets, so they are turned back on here. */
         .roles-points { list-style: disc; margin: 0; padding-left: 18px; }
