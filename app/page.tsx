@@ -2575,6 +2575,8 @@ export default function Dashboard() {
   }
 
   const activeFilterCount = countActiveFilters(appliedFilters);
+  // True once a Search has applied a member name, group or any Additional Search field.
+  const masterIsFiltered = !!masterSearch || activeFilterCount > 0;
   const additionalFilterCount = countActiveFilters({ ...appliedFilters, group: '' });
 
   // Extract unique File and Source System values from master data
@@ -5568,7 +5570,7 @@ export default function Dashboard() {
                   <div className="master-section">
                     <h2 className="master-section-heading">
                       Active Members
-                      <span className="master-section-count">{masterPages.active ? masterPages.active.matched.toLocaleString() : '...'} of {masterSummary.activeCount.toLocaleString()}</span>
+                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.active ? masterPages.active.matched.toLocaleString() : '...'} of ${masterSummary.activeCount.toLocaleString()}` : masterSummary.activeCount.toLocaleString()}</span>
                     </h2>
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
@@ -5652,7 +5654,7 @@ export default function Dashboard() {
                   <div className="master-section">
                     <h2 className="master-section-heading">
                       Terminated Members
-                      <span className="master-section-count">{masterPages.terminated ? masterPages.terminated.matched.toLocaleString() : '...'} of {masterSummary.terminatedCount.toLocaleString()}</span>
+                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.terminated ? masterPages.terminated.matched.toLocaleString() : '...'} of ${masterSummary.terminatedCount.toLocaleString()}` : masterSummary.terminatedCount.toLocaleString()}</span>
                     </h2>
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
@@ -5736,7 +5738,7 @@ export default function Dashboard() {
                   <div className="master-section">
                     <h2 className="master-section-heading">
                       New Members
-                      <span className="master-section-count">{masterPages.new ? masterPages.new.matched.toLocaleString() : '...'} of {masterSummary.newCount.toLocaleString()}</span>
+                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.new ? masterPages.new.matched.toLocaleString() : '...'} of ${masterSummary.newCount.toLocaleString()}` : masterSummary.newCount.toLocaleString()}</span>
                     </h2>
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
