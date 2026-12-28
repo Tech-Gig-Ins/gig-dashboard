@@ -3958,6 +3958,7 @@ export default function Dashboard() {
         .roles-table td.roles-role { vertical-align: top; text-align: left; font-weight: 600; color: var(--text-strong); }
         .roles-table td.roles-cando { vertical-align: top; text-align: left; white-space: normal; min-width: 280px; max-width: 380px; color: rgba(var(--ink), calc(0.7 * var(--text-k))); font-size: 12px; }
         .roles-table td.roles-left { text-align: left; }
+        .tab-intro { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; line-height: 1.6; letter-spacing: 0.01em; color: var(--text-strong); margin: 0 0 20px; }
         .roles-intro { font-size: 13px; line-height: 1.7; color: rgba(var(--ink), calc(0.62 * var(--text-k))); text-align: center; margin: 4px auto 28px; }
         /* Tailwind's reset removes list bullets, so they are turned back on here. */
         .roles-points { list-style: disc; margin: 0; padding-left: 18px; }
@@ -4941,8 +4942,8 @@ export default function Dashboard() {
             .sort((a, b) => (b.lastModified || '').localeCompare(a.lastModified || ''));
           return (
             <div className="tab-panel">
-              <p className="roles-intro">
-                PDF and ZIP files received from carriers. They are never used in Master, Welfare or reports, so they are kept here instead of All Records.
+              <p className="tab-intro">
+                Find PDF and ZIP files received from carriers (primarily Jackie) here. These files are never used in Master, Welfare or other reports in the dashboard.
               </p>
               {loading && <div className="loading-state">Loading files...</div>}
               {error && <div className="error-state">Error: {error}</div>}
@@ -4981,6 +4982,9 @@ export default function Dashboard() {
         {/* ALL RECORDS TAB (formerly All Info) */}
         {activeTab === 'all-info' && (
           <>
+            <p className="tab-intro">
+              Search all member records since February 2026, from all unfiltered files sent from all sources (carriers, uploads by GWU members, Jackie SFTP).
+            </p>
             <div className="search-bar records-search-bar">
               <label className="master-search-label records-search-label" htmlFor="records-search-member">Search Member</label>
               <div className="search-wrapper">
@@ -5303,6 +5307,9 @@ export default function Dashboard() {
         {/* MASTER DASHBOARD TAB */}
         {activeTab === 'master' && (
           <>
+            <p className="tab-intro">
+              Search and filter Member, Group and Consultant records here.
+            </p>
             <div className="search-bar master-form-wrap">
               <form className="master-form" onSubmit={(e) => { e.preventDefault(); triggerMasterSearch(); }}>
                 <div className="master-form-row">
@@ -5570,7 +5577,7 @@ export default function Dashboard() {
                   <div className="master-section">
                     <h2 className="master-section-heading">
                       Active Members
-                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.active ? masterPages.active.matched.toLocaleString() : '...'} of ${masterSummary.activeCount.toLocaleString()}` : masterSummary.activeCount.toLocaleString()}</span>
+                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.active ? masterPages.active.matched.toLocaleString() : '...'} of ` : ''}{masterSummary.activeCount.toLocaleString()} {masterSummary.activeCount === 1 ? 'member' : 'members'}</span>
                     </h2>
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
@@ -5654,7 +5661,7 @@ export default function Dashboard() {
                   <div className="master-section">
                     <h2 className="master-section-heading">
                       Terminated Members
-                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.terminated ? masterPages.terminated.matched.toLocaleString() : '...'} of ${masterSummary.terminatedCount.toLocaleString()}` : masterSummary.terminatedCount.toLocaleString()}</span>
+                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.terminated ? masterPages.terminated.matched.toLocaleString() : '...'} of ` : ''}{masterSummary.terminatedCount.toLocaleString()} {masterSummary.terminatedCount === 1 ? 'member' : 'members'}</span>
                     </h2>
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
@@ -5738,7 +5745,7 @@ export default function Dashboard() {
                   <div className="master-section">
                     <h2 className="master-section-heading">
                       New Members
-                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.new ? masterPages.new.matched.toLocaleString() : '...'} of ${masterSummary.newCount.toLocaleString()}` : masterSummary.newCount.toLocaleString()}</span>
+                      <span className="master-section-count">{masterIsFiltered ? `${masterPages.new ? masterPages.new.matched.toLocaleString() : '...'} of ` : ''}{masterSummary.newCount.toLocaleString()} {masterSummary.newCount === 1 ? 'member' : 'members'}</span>
                     </h2>
                     {masterSummary.latestMonthLabel && (
                       masterSummary.latestMonthMissingFiles.length > 0 ? (
