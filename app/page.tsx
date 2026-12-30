@@ -1917,6 +1917,23 @@ export default function Dashboard() {
   const [consultantActiveReportSheet, setConsultantActiveReportSheet] = useState<string>('');
   const [consultantActiveDirectorySheet, setConsultantActiveDirectorySheet] = useState<string>('');
   const [showNewMonthDialog, setShowNewMonthDialog] = useState(false);
+
+  // ===== Email consultants (Consultant Report > Monthly) =====
+  type EmailLogEntry = {
+    at: string; by: string; consultant: string; to: string[]; cc: string[];
+    test: boolean; ok: boolean; messageId?: string; error?: string;
+  };
+  type EmailInfo = {
+    month: string; from: string; cc: string;
+    recipients: Record<string, { to: string[]; placeholder: boolean }>;
+    log: EmailLogEntry[]; logError?: string;
+  };
+  const [emailDlgOpen, setEmailDlgOpen] = useState(false);
+  const [emailInfo, setEmailInfo] = useState<EmailInfo | null>(null);
+  const [emailInfoError, setEmailInfoError] = useState('');
+  const [emailSelected, setEmailSelected] = useState<Set<string>>(new Set());
+  const [emailRowStatus, setEmailRowStatus] = useState<Record<string, { state: 'sending' | 'sent' | 'failed'; msg?: string }>>({});
+  const [emailBusy, setEmailBusy] = useState(false);
   const [newMonthDraft, setNewMonthDraft] = useState<{ monthIdx: number; year: number }>({
     monthIdx: new Date().getMonth(),
     year: new Date().getFullYear(),
@@ -2219,6 +2236,67 @@ export default function Dashboard() {
       if (isIncluded(mfMonth, key) === next) continue;
       await toggleIncluded(mfMonth, key, next);
     }
+  }
+
+  // Latest real (non-test) successful send per consultant for the open month.
+  function lastEmailSent(name: string): EmailLogEntry | null {
+    const hits = (emailInfo?.log || []).filter(e => e.ok && !e.test && e.consultant === name);
+    return hits.length ? hits[hits.length - 1] : null;
+  }
+
+  async function openEmailDialog() {
+    if (!consultantSelectedMonth) return;
+    setEmailDlgOpen(true);
+    setEmailInfo(null);
+    setEmailInfoError('');
+    setEmailRowStatus({});
+    try {
+      const qs = new URLSearchParams({ month: consultantSelectedMonth });
+      consultantTabNames.forEach(n => qs.append('name', n));
+      const res = await fetch(`/api/consultant/email?${qs.toString()}`);
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `Could not load email details (${res.status})`);
+      const info = body as EmailInfo;
+      setEmailInfo(info);
+      // Tick everyone who has not been emailed for this month yet.
+      const sent = new Set(info.log.filter(e => e.ok && !e.test).map(e => e.consultant));
+      setEmailSelected(new Set(consultantTabNames.filter(n => !sent.has(n))));
+    } catch (e: any) {
+      setEmailInfoError(e.message || 'Could not load email details');
+    }
+  }
+
+  // Sends one consultant at a time so each row shows its own result and a long
+  // list never runs into the server's request time limit.
+  async function sendConsultantEmails(names: string[], test: boolean) {
+    if (!consultantSelectedMonth || names.length === 0) return;
+    setEmailBusy(true);
+    const newLog: EmailLogEntry[] = [];
+    for (const name of names) {
+      setEmailRowStatus(prev => ({ ...prev, [name]: { state: 'sending' } }));
+      try {
+        const res = await fetch('/api/consultant/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ month: consultantSelectedMonth, consultant: name, test }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (body && body.at) newLog.push(body as EmailLogEntry);
+        if (!res.ok || !body.ok) throw new Error(body.error || `Send failed (${res.status})`);
+        setEmailRowStatus(prev => ({ ...prev, [name]: { state: 'sent', msg: test ? `Test sent to ${body.to.join(', ')}` : `Sent to ${body.to.join(', ')}` } }));
+      } catch (e: any) {
+        setEmailRowStatus(prev => ({ ...prev, [name]: { state: 'failed', msg: e.message || 'Send failed' } }));
+      }
+    }
+    setEmailInfo(prev => prev ? { ...prev, log: [...prev.log, ...newLog] } : prev);
+    if (!test) {
+      setEmailSelected(prev => {
+        const next = new Set(prev);
+        newLog.filter(e => e.ok).forEach(e => next.delete(e.consultant));
+        return next;
+      });
+    }
+    setEmailBusy(false);
   }
 
   // Per-consultant download. The route pulls the month's report from S3, strips
@@ -4254,6 +4332,26 @@ export default function Dashboard() {
         .consultant-modal h3 { color: var(--text-strong); font-family: 'Inter', sans-serif; margin: 0 0 8px; font-size: 22px; font-weight: 500; }
         .consultant-modal p { color: rgba(var(--ink), calc(0.65 * var(--text-k))); font-size: 13px; margin: 0 0 20px; }
         .consultant-modal p code { background: rgba(var(--accent-rgb), 0.15); color: var(--accent-text); padding: 2px 6px; border-radius: 3px; font-size: 11px; font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+        .consultant-modal.email-modal { max-width: 900px; max-height: 86vh; overflow-y: auto; }
+        .email-modal-list { border: 1px solid rgba(var(--ink), 0.12); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+        .email-modal-row { display: grid; grid-template-columns: 36px minmax(110px, 1fr) minmax(180px, 1.6fr) minmax(150px, 1.4fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-top: 1px solid rgba(var(--ink), 0.08); font-size: 13px; color: var(--text-strong); }
+        .email-modal-row:first-child { border-top: none; }
+        .email-modal-head { background: rgba(var(--ink), 0.03); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
+        .email-modal-check { display: flex; align-items: center; justify-content: center; }
+        .email-modal-check input { width: 16px; height: 16px; accent-color: var(--accent-a); cursor: pointer; }
+        .email-modal-name { font-weight: 600; }
+        .email-modal-to { color: rgba(var(--ink), calc(0.75 * var(--text-k))); word-break: break-all; }
+        .email-modal-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(var(--warn-rgb), 0.15); color: var(--warn-text); }
+        .email-modal-status { font-size: 12px; color: rgba(var(--ink), calc(0.6 * var(--text-k))); }
+        .email-modal-status.is-sending { color: var(--accent-text); }
+        .email-modal-status.is-sent { color: var(--success-text); font-weight: 600; }
+        .email-modal-status.is-failed { color: var(--danger-text); font-weight: 600; }
+        .email-modal-test { background: none; border: 1px solid rgba(var(--ink), 0.15); color: rgba(var(--ink), calc(0.8 * var(--text-k))); border-radius: 6px; padding: 6px 10px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .email-modal-test:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), 0.5); color: var(--accent-text); }
+        .email-modal-test:disabled { opacity: 0.5; cursor: default; }
+        .email-modal-warn { background: rgba(var(--warn-rgb), 0.1); border: 1px solid rgba(var(--warn-rgb), 0.3); color: var(--warn-text); border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
+        .email-modal-error { background: rgba(var(--danger-rgb), 0.1); border: 1px solid rgba(var(--danger-rgb), 0.3); color: var(--danger-text); border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
+        .email-modal-note { font-size: 13px; color: rgba(var(--ink), calc(0.6 * var(--text-k))); margin-bottom: 14px; }
         .consultant-modal-row { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
         .consultant-modal-row label { color: rgba(var(--ink), calc(0.7 * var(--text-k))); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
         .consultant-modal-row select, .consultant-modal-row input { background: rgba(var(--card-rgb), calc(0.05 * var(--card-k))); color: var(--text-strong); border: 1px solid rgba(var(--ink), 0.15); padding: 8px 12px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; }
@@ -5903,6 +6001,16 @@ export default function Dashboard() {
                     ))}
                   </select>
                 )}
+                {consultantReportView?.report && consultantTabNames.length > 0
+                  && (authUser?.isAdmin || authUser?.isPlatformAdmin) && (
+                  <button
+                    className="consultant-new-month-btn"
+                    onClick={openEmailDialog}
+                    title="Email each consultant their own report"
+                  >
+                    Email Consultants
+                  </button>
+                )}
               </div>
             </div>
 
@@ -6181,6 +6289,111 @@ export default function Dashboard() {
                   <div className="consultant-modal-actions">
                     <button className="consultant-secondary-btn" onClick={() => setShowNewMonthDialog(false)}>Cancel</button>
                     <button className="consultant-primary-btn" onClick={confirmNewMonth}>Add Month</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {emailDlgOpen && (
+              <div className="consultant-modal-overlay" onClick={() => { if (!emailBusy) setEmailDlgOpen(false); }}>
+                <div className="consultant-modal email-modal" onClick={(e) => e.stopPropagation()}>
+                  <h3>Email Consultants</h3>
+                  <p>
+                    Each ticked consultant gets one email with only their own report for <strong>{consultantSelectedMonth}</strong> attached
+                    (the same file as in Download Excel).
+                    {emailInfo && <> Sent from <code>{emailInfo.from}</code>, with <code>{emailInfo.cc}</code> in CC.</>}
+                  </p>
+
+                  {emailInfoError && <div className="email-modal-error">{emailInfoError}</div>}
+                  {!emailInfo && !emailInfoError && <div className="email-modal-note">Loading...</div>}
+
+                  {emailInfo && (() => {
+                    const placeholders = consultantTabNames.filter(n => emailInfo.recipients[n]?.placeholder);
+                    const allTicked = consultantTabNames.every(n => emailSelected.has(n));
+                    return (
+                      <>
+                        {placeholders.length > 0 && (
+                          <div className="email-modal-warn">
+                            {placeholders.length} consultant{placeholders.length !== 1 ? 's have' : ' has'} no email address yet,
+                            so {placeholders.length !== 1 ? 'their emails go' : 'the email goes'} to the placeholder address instead.
+                          </div>
+                        )}
+                        {emailInfo.logError && <div className="email-modal-warn">Send history could not be loaded: {emailInfo.logError}</div>}
+
+                        <div className="email-modal-list">
+                          <div className="email-modal-row email-modal-head">
+                            <label className="email-modal-check">
+                              <input
+                                type="checkbox"
+                                checked={allTicked}
+                                disabled={emailBusy}
+                                onChange={() => setEmailSelected(allTicked ? new Set() : new Set(consultantTabNames))}
+                              />
+                            </label>
+                            <span>Consultant</span>
+                            <span>Email to</span>
+                            <span>Status</span>
+                            <span />
+                          </div>
+                          {consultantTabNames.map(name => {
+                            const r = emailInfo.recipients[name];
+                            const last = lastEmailSent(name);
+                            const st = emailRowStatus[name];
+                            return (
+                              <div key={name} className="email-modal-row">
+                                <label className="email-modal-check">
+                                  <input
+                                    type="checkbox"
+                                    checked={emailSelected.has(name)}
+                                    disabled={emailBusy}
+                                    onChange={() => setEmailSelected(prev => {
+                                      const next = new Set(prev);
+                                      if (next.has(name)) next.delete(name); else next.add(name);
+                                      return next;
+                                    })}
+                                  />
+                                </label>
+                                <span className="email-modal-name">{name}</span>
+                                <span className="email-modal-to">
+                                  {r ? r.to.join(', ') : '-'}
+                                  {r?.placeholder && <span className="email-modal-badge">Placeholder</span>}
+                                </span>
+                                <span className={`email-modal-status ${st ? `is-${st.state}` : ''}`}>
+                                  {st ? (st.state === 'sending' ? 'Sending...' : st.msg)
+                                      : last ? `Emailed ${new Date(last.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} by ${last.by.split('@')[0]}`
+                                      : 'Not emailed yet'}
+                                </span>
+                                <button
+                                  className="email-modal-test"
+                                  disabled={emailBusy}
+                                  onClick={() => sendConsultantEmails([name], true)}
+                                  title="Send this consultant's email to yourself only"
+                                >
+                                  Test to me
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {consultantTabNames.some(n => emailSelected.has(n) && lastEmailSent(n)) && (
+                          <div className="email-modal-warn">
+                            Some ticked consultants were already emailed for this month. Sending again gives them a second copy.
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+
+                  <div className="consultant-modal-actions">
+                    <button className="consultant-secondary-btn" disabled={emailBusy} onClick={() => setEmailDlgOpen(false)}>Close</button>
+                    <button
+                      className="consultant-primary-btn"
+                      disabled={emailBusy || !emailInfo || emailSelected.size === 0}
+                      onClick={() => sendConsultantEmails(consultantTabNames.filter(n => emailSelected.has(n)), false)}
+                    >
+                      {emailBusy ? 'Sending...' : `Send to ${emailSelected.size} consultant${emailSelected.size !== 1 ? 's' : ''}`}
+                    </button>
                   </div>
                 </div>
               </div>
