@@ -28,6 +28,7 @@ import {
   recipientsFor, isNeverEmailed, emailSubject, emailText, emailHtml,
   FROM_EMAIL, FROM_NAME, CC_EMAIL, PLACEHOLDER_EMAIL,
 } from '@/lib/consultantEmails';
+import { EMAIL_LOGO_CID, EMAIL_LOGO_FILENAME, EMAIL_LOGO_PNG_BASE64 } from '@/lib/emailLogo';
 
 const ses = new SESv2Client({
   region: process.env.MY_AWS_REGION || 'us-east-1',
@@ -85,6 +86,7 @@ function buildRaw(opts: {
 }): Buffer {
   const mixed = `mixed_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
   const alt = `alt_${Math.random().toString(36).slice(2)}`;
+  const rel = `rel_${Math.random().toString(36).slice(2)}`;
   const safeName = opts.filename.replace(/"/g, '');
   const lines = [
     `From: ${hdr(FROM_NAME)} <${FROM_EMAIL}>`,
@@ -96,6 +98,10 @@ function buildRaw(opts: {
     `Content-Type: multipart/mixed; boundary="${mixed}"`,
     '',
     `--${mixed}`,
+    // multipart/related holds the message body plus the inline logo it shows.
+    `Content-Type: multipart/related; boundary="${rel}"`,
+    '',
+    `--${rel}`,
     `Content-Type: multipart/alternative; boundary="${alt}"`,
     '',
     `--${alt}`,
@@ -109,6 +115,15 @@ function buildRaw(opts: {
     '',
     b64lines(Buffer.from(opts.html, 'utf8')),
     `--${alt}--`,
+    '',
+    `--${rel}`,
+    `Content-Type: image/png; name="${EMAIL_LOGO_FILENAME}"`,
+    `Content-ID: <${EMAIL_LOGO_CID}>`,
+    `Content-Disposition: inline; filename="${EMAIL_LOGO_FILENAME}"`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64lines(Buffer.from(EMAIL_LOGO_PNG_BASE64, 'base64')),
+    `--${rel}--`,
     '',
     `--${mixed}`,
     `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${safeName}"`,

@@ -11,6 +11,8 @@
 // Any consultant NOT listed here goes to PLACEHOLDER_EMAIL, so nothing reaches
 // a real consultant until their address is added on purpose.
 
+import { EMAIL_LOGO_CID, EMAIL_LOGO_WIDTH, EMAIL_LOGO_HEIGHT } from './emailLogo';
+
 export const PLACEHOLDER_EMAIL = 'testdev@gigworkersuniverse.com';
 
 export const CONSULTANT_EMAILS: Record<string, string> = {
@@ -70,16 +72,14 @@ export function emailSubject(consultant: string, month: string): string {
   return `Your GWU Consultant Report for ${month} (${consultant})`;
 }
 
-// Greeting is a plain "Hello,": tab names like "FNA - DAN C" read badly as a
-// name, and many tabs go to several people. The tab is named in the subject.
-export function emailText(_consultant: string, month: string): string {
+export function emailText(consultant: string, month: string): string {
   return [
-    'Hello,',
+    `Hello ${consultant},`,
     '',
     `Please find attached your consultant report for ${month}.`,
-    'It lists the companies and members assigned to you, based on the files we received from our carriers for that month.',
+    'It lists the groups and members assigned to you, based on the files we received from our carriers for this month.',
     '',
-    'Please take a moment to review it. If anything looks incorrect, or you have any questions, simply reply to this email and our team will be happy to help.',
+    'Please take a moment to review it. If anything looks incorrect, or you have any questions, simply reply to this email and our team will be happy to help you.',
     '',
     'Thank you,',
     'Gig Workers Universe Support',
@@ -91,13 +91,15 @@ function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export function emailHtml(_consultant: string, month: string): string {
-  const m = esc(month);
+/** HTML body. The logo is an inline image (cid:) carried inside the email itself. */
+export function emailHtml(consultant: string, month: string): string {
+  const c = esc(consultant), m = esc(month);
   return `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#0f172a;">
-<p>Hello,</p>
+<p>Hello ${c},</p>
 <p>Please find attached your consultant report for <strong>${m}</strong>.<br>
-It lists the companies and members assigned to you, based on the files we received from our carriers for that month.</p>
-<p>Please take a moment to review it. If anything looks incorrect, or you have any questions, simply reply to this email and our team will be happy to help.</p>
+It lists the groups and members assigned to you, based on the files we received from our carriers for this month.</p>
+<p>Please take a moment to review it. If anything looks incorrect, or you have any questions, simply reply to this email and our team will be happy to help you.</p>
 <p>Thank you,<br>Gig Workers Universe Support<br><a href="mailto:${esc(FROM_EMAIL)}">${esc(FROM_EMAIL)}</a></p>
+<p><img src="cid:${EMAIL_LOGO_CID}" alt="Gig Workers Universe" width="${EMAIL_LOGO_WIDTH}" height="${EMAIL_LOGO_HEIGHT}" style="display:block;border:0;width:${EMAIL_LOGO_WIDTH}px;height:${EMAIL_LOGO_HEIGHT}px;"></p>
 </body></html>`;
 }
