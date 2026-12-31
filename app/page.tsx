@@ -1924,7 +1924,7 @@ export default function Dashboard() {
     test: boolean; ok: boolean; messageId?: string; error?: string;
   };
   type EmailInfo = {
-    month: string; from: string; cc: string;
+    month: string; from: string; cc: string; testTo?: string;
     recipients: Record<string, { to: string[]; placeholder: boolean }>;
     log: EmailLogEntry[]; logError?: string;
   };
@@ -4360,6 +4360,9 @@ export default function Dashboard() {
         .email-modal-test:disabled { opacity: 0.5; cursor: default; }
         .email-modal-warn { background: rgba(var(--warn-rgb), 0.1); border: 1px solid rgba(var(--warn-rgb), 0.3); color: var(--warn-text); border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
         .email-modal-error { background: rgba(var(--danger-rgb), 0.1); border: 1px solid rgba(var(--danger-rgb), 0.3); color: var(--danger-text); border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
+        .email-modal-testnote { display: flex; flex-direction: column; gap: 2px; background: rgba(var(--accent-rgb), 0.08); border: 1px solid rgba(var(--accent-rgb), 0.3); color: var(--accent-text); border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
+        .email-modal-testnote strong { font-size: 13px; }
+        .email-modal-testnote span { color: rgba(var(--ink), calc(0.75 * var(--text-k))); }
         .email-modal-note { font-size: 13px; color: rgba(var(--ink), calc(0.6 * var(--text-k))); margin-bottom: 14px; }
         .consultant-modal-row { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
         .consultant-modal-row label { color: rgba(var(--ink), calc(0.7 * var(--text-k))); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
@@ -6308,11 +6311,15 @@ export default function Dashboard() {
                 <div className="consultant-modal email-modal" onClick={(e) => e.stopPropagation()}>
                   <h3>Email Consultants</h3>
                   <p>
-                    Each ticked consultant gets one email with only their own report for <strong>{consultantSelectedMonth}</strong> attached
+                    Each ticked consultant gets one email with only their own report for <strong>{consultantSelectedMonth}</strong>{' '}attached
                     (the same file as in Download Excel). Each FNA team gets only its own tab. GWU is never emailed.
-                    &quot;Send test&quot; sends that email to the test address only, with no CC.
                     {emailInfo && <> Sent from <code>{emailInfo.from}</code>, with <code>{emailInfo.cc}</code> in CC.</>}
                   </p>
+
+                  <div className="email-modal-testnote">
+                    <strong>Test address: {emailInfo?.testTo || 'testdev@gigworkersuniverse.com'}</strong>
+                    <span>&quot;Send test&quot; sends that consultant&apos;s email only to this address, with no CC. It never goes to the consultant.</span>
+                  </div>
 
                   {emailInfoError && <div className="email-modal-error">{emailInfoError}</div>}
                   {!emailInfo && !emailInfoError && <div className="email-modal-note">Loading...</div>}
@@ -6377,7 +6384,7 @@ export default function Dashboard() {
                                   className="email-modal-test"
                                   disabled={emailBusy}
                                   onClick={() => sendConsultantEmails([name], true)}
-                                  title="Send this consultant's email to the test address only (no CC)"
+                                  title={`Sends ${name}'s email only to the test address ${emailInfo.testTo || 'testdev@gigworkersuniverse.com'} (no CC). It does not go to ${name}.`}
                                 >
                                   Send test
                                 </button>

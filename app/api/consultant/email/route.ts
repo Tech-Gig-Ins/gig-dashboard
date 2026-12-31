@@ -142,7 +142,7 @@ export async function GET(req: NextRequest) {
   let logError: string | undefined;
   try { log = await readLog(prefix); } catch (e: any) { logError = e?.message || 'Could not read the send log'; }
 
-  return NextResponse.json({ month, from: FROM_EMAIL, cc: CC_EMAIL, recipients, log, logError });
+  return NextResponse.json({ month, from: FROM_EMAIL, cc: CC_EMAIL, testTo: PLACEHOLDER_EMAIL, recipients, log, logError });
 }
 
 export async function POST(req: NextRequest) {
