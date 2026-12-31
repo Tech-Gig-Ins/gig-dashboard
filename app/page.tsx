@@ -4341,21 +4341,26 @@ export default function Dashboard() {
         .consultant-modal h3 { color: var(--text-strong); font-family: 'Inter', sans-serif; margin: 0 0 8px; font-size: 22px; font-weight: 500; }
         .consultant-modal p { color: rgba(var(--ink), calc(0.65 * var(--text-k))); font-size: 13px; margin: 0 0 20px; }
         .consultant-modal p code { background: rgba(var(--accent-rgb), 0.15); color: var(--accent-text); padding: 2px 6px; border-radius: 3px; font-size: 11px; font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
-        .consultant-modal.email-modal { max-width: 900px; max-height: 86vh; overflow-y: auto; }
+        /* Email dialog: header text and buttons stay put; only the consultant list scrolls. */
+        .consultant-modal.email-modal { max-width: 900px; max-height: calc(100vh - 48px); overflow: hidden; display: flex; flex-direction: column; padding: 22px 28px; }
+        .consultant-modal.email-modal > * { flex-shrink: 0; }
+        .consultant-modal.email-modal > .email-modal-list { flex: 1 1 auto; min-height: 140px; overflow-y: auto; }
+        .consultant-modal.email-modal .consultant-modal-actions { margin-top: 4px; }
         .email-modal-list { border: 1px solid rgba(var(--ink), 0.12); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
-        .email-modal-row { display: grid; grid-template-columns: 36px minmax(110px, 1fr) minmax(180px, 1.6fr) minmax(150px, 1.4fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-top: 1px solid rgba(var(--ink), 0.08); font-size: 13px; color: var(--text-strong); }
+        .email-modal-row { display: grid; grid-template-columns: 36px minmax(110px, 1fr) minmax(180px, 1.6fr) minmax(150px, 1.4fr) auto; gap: 12px; align-items: center; padding: 7px 14px; border-top: 1px solid rgba(var(--ink), 0.08); font-size: 12.5px; line-height: 1.45; color: var(--text-strong); }
         .email-modal-row:first-child { border-top: none; }
-        .email-modal-head { background: rgba(var(--ink), 0.03); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
+        .email-modal-head { position: sticky; top: 0; z-index: 1; background: var(--surface-elev); box-shadow: inset 0 -1px 0 rgba(var(--ink), 0.1); padding-top: 9px; padding-bottom: 9px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
         .email-modal-check { display: flex; align-items: center; justify-content: center; }
         .email-modal-check input { width: 16px; height: 16px; accent-color: var(--accent-a); cursor: pointer; }
         .email-modal-name { font-weight: 600; }
-        .email-modal-to { color: rgba(var(--ink), calc(0.75 * var(--text-k))); word-break: break-all; }
+        .email-modal-to { color: rgba(var(--ink), calc(0.75 * var(--text-k))); min-width: 0; }
+        .email-modal-addr { display: block; overflow-wrap: anywhere; }
         .email-modal-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(var(--warn-rgb), 0.15); color: var(--warn-text); }
         .email-modal-status { font-size: 12px; color: rgba(var(--ink), calc(0.6 * var(--text-k))); }
         .email-modal-status.is-sending { color: var(--accent-text); }
         .email-modal-status.is-sent { color: var(--success-text); font-weight: 600; }
         .email-modal-status.is-failed { color: var(--danger-text); font-weight: 600; }
-        .email-modal-test { background: none; border: 1px solid rgba(var(--ink), 0.15); color: rgba(var(--ink), calc(0.8 * var(--text-k))); border-radius: 6px; padding: 6px 10px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .email-modal-test { background: none; border: 1px solid rgba(var(--ink), 0.15); color: rgba(var(--ink), calc(0.8 * var(--text-k))); border-radius: 6px; padding: 5px 10px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
         .email-modal-test:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), 0.5); color: var(--accent-text); }
         .email-modal-test:disabled { opacity: 0.5; cursor: default; }
         .email-modal-warn { background: rgba(var(--warn-rgb), 0.1); border: 1px solid rgba(var(--warn-rgb), 0.3); color: var(--warn-text); border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
@@ -6372,7 +6377,7 @@ export default function Dashboard() {
                                 </label>
                                 <span className="email-modal-name">{name}</span>
                                 <span className="email-modal-to">
-                                  {r ? r.to.join(', ') : '-'}
+                                  {r ? r.to.map(addr => <span key={addr} className="email-modal-addr">{addr}</span>) : '-'}
                                   {r?.placeholder && <span className="email-modal-badge">Placeholder</span>}
                                 </span>
                                 <span className={`email-modal-status ${st ? `is-${st.state}` : ''}`}>
