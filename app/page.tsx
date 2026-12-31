@@ -2252,7 +2252,7 @@ export default function Dashboard() {
     setEmailRowStatus({});
     try {
       const qs = new URLSearchParams({ month: consultantSelectedMonth });
-      consultantTabNames.forEach(n => qs.append('name', n));
+      emailConsultantNames.forEach(n => qs.append('name', n));
       const res = await fetch(`/api/consultant/email?${qs.toString()}`);
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || `Could not load email details (${res.status})`);
@@ -2260,7 +2260,7 @@ export default function Dashboard() {
       setEmailInfo(info);
       // Tick everyone who has not been emailed for this month yet.
       const sent = new Set(info.log.filter(e => e.ok && !e.test).map(e => e.consultant));
-      setEmailSelected(new Set(consultantTabNames.filter(n => !sent.has(n))));
+      setEmailSelected(new Set(emailConsultantNames.filter(n => !sent.has(n))));
     } catch (e: any) {
       setEmailInfoError(e.message || 'Could not load email details');
     }
@@ -3198,6 +3198,15 @@ export default function Dashboard() {
     }
     return out.sort((a, b) => a.localeCompare(b));
   })();
+
+  // Email list: every consultant tab on its own (each FNA team separately, so
+  // each team gets only its own tab), minus GWU, which is never emailed.
+  const emailConsultantNames: string[] = (consultantReportView?.report?.sheets || [])
+    .map((sh: any) => String(sh?.name || ''))
+    .filter((n: string) => n.includes('\u{1F464}'))
+    .map((n: string) => n.replace(/\u{1F464}/gu, '').trim())
+    .filter((n: string) => n && n.toLowerCase().replace(/[^a-z0-9]/g, '') !== 'gwu')
+    .sort((a: string, b: string) => a.localeCompare(b));
 
   const sortedMonthKeys = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
 
@@ -6001,7 +6010,7 @@ export default function Dashboard() {
                     ))}
                   </select>
                 )}
-                {consultantReportView?.report && consultantTabNames.length > 0
+                {consultantReportView?.report && emailConsultantNames.length > 0
                   && (authUser?.isAdmin || authUser?.isPlatformAdmin) && (
                   <button
                     className="consultant-new-month-btn"
@@ -6300,7 +6309,8 @@ export default function Dashboard() {
                   <h3>Email Consultants</h3>
                   <p>
                     Each ticked consultant gets one email with only their own report for <strong>{consultantSelectedMonth}</strong> attached
-                    (the same file as in Download Excel).
+                    (the same file as in Download Excel). Each FNA team gets only its own tab. GWU is never emailed.
+                    &quot;Send test&quot; sends that email to the test address only, with no CC.
                     {emailInfo && <> Sent from <code>{emailInfo.from}</code>, with <code>{emailInfo.cc}</code> in CC.</>}
                   </p>
 
@@ -6308,8 +6318,8 @@ export default function Dashboard() {
                   {!emailInfo && !emailInfoError && <div className="email-modal-note">Loading...</div>}
 
                   {emailInfo && (() => {
-                    const placeholders = consultantTabNames.filter(n => emailInfo.recipients[n]?.placeholder);
-                    const allTicked = consultantTabNames.every(n => emailSelected.has(n));
+                    const placeholders = emailConsultantNames.filter(n => emailInfo.recipients[n]?.placeholder);
+                    const allTicked = emailConsultantNames.every(n => emailSelected.has(n));
                     return (
                       <>
                         {placeholders.length > 0 && (
@@ -6327,7 +6337,7 @@ export default function Dashboard() {
                                 type="checkbox"
                                 checked={allTicked}
                                 disabled={emailBusy}
-                                onChange={() => setEmailSelected(allTicked ? new Set() : new Set(consultantTabNames))}
+                                onChange={() => setEmailSelected(allTicked ? new Set() : new Set(emailConsultantNames))}
                               />
                             </label>
                             <span>Consultant</span>
@@ -6335,7 +6345,7 @@ export default function Dashboard() {
                             <span>Status</span>
                             <span />
                           </div>
-                          {consultantTabNames.map(name => {
+                          {emailConsultantNames.map(name => {
                             const r = emailInfo.recipients[name];
                             const last = lastEmailSent(name);
                             const st = emailRowStatus[name];
@@ -6367,16 +6377,16 @@ export default function Dashboard() {
                                   className="email-modal-test"
                                   disabled={emailBusy}
                                   onClick={() => sendConsultantEmails([name], true)}
-                                  title="Send this consultant's email to yourself only"
+                                  title="Send this consultant's email to the test address only (no CC)"
                                 >
-                                  Test to me
+                                  Send test
                                 </button>
                               </div>
                             );
                           })}
                         </div>
 
-                        {consultantTabNames.some(n => emailSelected.has(n) && lastEmailSent(n)) && (
+                        {emailConsultantNames.some(n => emailSelected.has(n) && lastEmailSent(n)) && (
                           <div className="email-modal-warn">
                             Some ticked consultants were already emailed for this month. Sending again gives them a second copy.
                           </div>
@@ -6390,7 +6400,7 @@ export default function Dashboard() {
                     <button
                       className="consultant-primary-btn"
                       disabled={emailBusy || !emailInfo || emailSelected.size === 0}
-                      onClick={() => sendConsultantEmails(consultantTabNames.filter(n => emailSelected.has(n)), false)}
+                      onClick={() => sendConsultantEmails(emailConsultantNames.filter(n => emailSelected.has(n)), false)}
                     >
                       {emailBusy ? 'Sending...' : `Send to ${emailSelected.size} consultant${emailSelected.size !== 1 ? 's' : ''}`}
                     </button>

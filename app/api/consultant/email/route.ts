@@ -9,8 +9,10 @@
 //      -> builds and sends ONE consultant's email. The page loops over the
 //         ticked consultants one at a time, so a long list never hits the
 //         request time limit and each row shows its own result.
-//      test: true sends it only to the signed-in user (no CC), subject
-//      starting "[TEST]", so the wording and attachment can be checked first.
+//      test: true sends it only to the placeholder address (testdev@, no CC),
+//      subject starting "[TEST]", so the wording and attachment can be checked
+//      without reaching the consultant or the support group.
+// GWU (the house itself) is never emailed; see NEVER_EMAIL.
 //
 // Admin and Platform Admin only.
 
@@ -23,8 +25,8 @@ import {
   buildConsultantWorkbook, SheetNotFoundError,
 } from '@/lib/consultantSheet';
 import {
-  recipientsFor, emailSubject, emailText, emailHtml,
-  FROM_EMAIL, FROM_NAME, CC_EMAIL,
+  recipientsFor, isNeverEmailed, emailSubject, emailText, emailHtml,
+  FROM_EMAIL, FROM_NAME, CC_EMAIL, PLACEHOLDER_EMAIL,
 } from '@/lib/consultantEmails';
 
 const ses = new SESv2Client({
@@ -132,7 +134,9 @@ export async function GET(req: NextRequest) {
   if (!prefix) return NextResponse.json({ error: `Could not parse month "${month}"` }, { status: 400 });
 
   const recipients: Record<string, { to: string[]; placeholder: boolean }> = {};
-  for (const name of searchParams.getAll('name')) recipients[name] = recipientsFor(name);
+  for (const name of searchParams.getAll('name')) {
+    if (!isNeverEmailed(name)) recipients[name] = recipientsFor(name);
+  }
 
   let log: LogEntry[] = [];
   let logError: string | undefined;
@@ -157,10 +161,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'month and consultant are both required' }, { status: 400 });
   }
 
-  // While a Platform Admin is using "View as", a test goes to the real person.
+  if (isNeverEmailed(consultant)) {
+    return NextResponse.json(
+      { error: `${consultant} is our own tab and is never emailed.` }, { status: 400 }
+    );
+  }
+
+  // While a Platform Admin is using "View as", the log records the real person.
   const me = session.actualEmail || session.email;
   const { to: realTo, placeholder } = recipientsFor(consultant);
-  const to = test ? [me] : realTo;
+  const to = test ? [PLACEHOLDER_EMAIL] : realTo;
   const cc = test ? [] : [CC_EMAIL].filter(e => !to.includes(e));
 
   const entry: LogEntry = {
